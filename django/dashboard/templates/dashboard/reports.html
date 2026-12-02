@@ -1,0 +1,148 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <h3><i class="fas fa-file-export text-success me-2"></i> Report Builder</h3>
+            <p class="text-muted">Select datasets and filters, then preview or download.</p>
+
+            <form method="POST" class="mt-4">
+                {% csrf_token %}
+                
+                <!-- 1. Dataset Selection -->
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">1. Select Datasets</label>
+                    <div class="row">
+                        {% for ds in datasets %}
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="datasets" value="{{ ds }}" id="ds_{{ forloop.counter }}" {% if ds in selected_datasets %}checked{% endif %}>
+                                <label class="form-check-label" for="ds_{{ forloop.counter }}">{{ ds }}</label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 2. Filters -->
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">2. Apply Filters</label>
+                    <div class="row">
+                        {% for col, values in filters.items %}
+                        <div class="col-md-4 mb-2">
+                            <select name="filter_{{ col }}" class="form-select form-select-sm">
+                                <option value="">{{ col|title }} (All)</option>
+                                {% for val in values %}
+                                <option value="{{ val }}">{{ val }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 3. Format Selection -->
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">3. Select Download Format</label>
+                    <div class="d-flex gap-4">
+                        {% if user_role != "pm" %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" value="CSV" id="fmt_csv" checked>
+                            <label class="form-check-label" for="fmt_csv">CSV</label>
+                        </div>
+                        {% endif %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" value="Excel" id="fmt_excel" {% if user_role == "pm" %}checked{% endif %}>
+                            <label class="form-check-label" for="fmt_excel">Excel</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" value="PDF" id="fmt_pdf">
+                            <label class="form-check-label" for="fmt_pdf">PDF</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3">
+                    <button type="submit" name="action" value="preview" class="btn btn-outline-success btn-lg w-50">
+                        <i class="fas fa-eye me-2"></i> Preview
+                    </button>
+                    <button type="submit" name="action" value="download" class="btn btn-success btn-lg w-50">
+                        <i class="fas fa-download me-2"></i> Download Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Side Info -->
+    <div class="col-md-4">
+        <div class="card bg-light border-0">
+            <h5>Reporting Guidelines</h5>
+            <ul class="text-muted mt-3" style="font-size: 14px; padding-left: 20px;">
+                <li class="mb-2">If you select multiple datasets for CSV, they will be downloaded as a ZIP file.</li>
+                <li class="mb-2">Excel reports will have multiple tabs (one for each dataset).</li>
+                <li class="mb-2">PDF reports will include a summary page with KPIs and tables.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- PREVIEW SECTION (Only shows if you clicked Preview) -->
+<!-- ========================================== -->
+{% if preview_data %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h3 class="mb-3">Preview Results</h3>
+        
+        <!-- KPIs -->
+        {% if kpis %}
+        <div class="row mb-3">
+            {% for key, value in kpis.items %}
+            <div class="col-md-3">
+                <div class="card bg-white text-center py-3 shadow-sm">
+                    <div class="text-muted" style="font-size: 13px;">{{ key }}</div>
+                    <div class="fw-bold" style="font-size: 24px; color: #0B6B3A;">{{ value }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Data Tables -->
+        {% for name, rows in preview_data.items %}
+        <div class="card mb-4">
+            <h5 class="mb-3">{{ name }} (Top 5 rows)</h5>
+            {% if rows %}
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            {% for key in rows.0.keys %}
+                            <th>{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            {% for val in row.values %}
+                            <td>{{ val }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No data available for this dataset.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

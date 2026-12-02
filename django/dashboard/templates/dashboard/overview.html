@@ -1,0 +1,93 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="row mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-users"></i></div><div class="kpi-info"><h4>Total Participants</h4><div class="value">{{ total_participants }}</div><div class="sub">Male: {{ male }} · Female: {{ female }}</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-file-alt"></i></div><div class="kpi-info"><h4>Total Submissions</h4><div class="value">{{ total_participants }}</div><div class="sub">From data source</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon yellow"><i class="fas fa-check-circle"></i></div><div class="kpi-info"><h4>Completion Rate</h4><div class="value">100%</div><div class="sub">({{ total_participants }} / {{ total_participants }})</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-exclamation-triangle"></i></div><div class="kpi-info"><h4>Incomplete Forms</h4><div class="value">0</div><div class="sub">(0%)</div></div></div></div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row">
+    <!-- 1. Participants by Gender -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Participants by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="genderChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 2. Participants by Programme -->
+    <div class="col-md-8">
+        <div class="card h-100">
+            <h3>Participants by Programme</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="programmeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row mt-4">
+    <!-- 3. Recent Submissions -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Recent Submissions</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="recentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Programme Performance -->
+    <div class="col-md-8">
+        <div class="card h-100">
+            <h3>Programme Performance (Gender Split)</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="perfChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Gender Donut Chart
+        new Chart(document.getElementById('genderChart').getContext('2d'), {
+            type: 'doughnut',
+            data: { labels: ['Male', 'Female'], datasets: [{ data: [{{ male }}, {{ female }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // 2. Programme Bar Chart
+        new Chart(document.getElementById('programmeChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ prog_labels|safe }}, datasets: [{ label: 'Participants', data: {{ prog_data|safe }}, backgroundColor: '#0B6B3A', borderRadius: 4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // 3. Recent Submissions Line Chart
+        new Chart(document.getElementById('recentChart').getContext('2d'), {
+            type: 'line',
+            data: { labels: {{ recent_labels|safe }}, datasets: [{ label: 'Submissions', data: {{ recent_data|safe }}, borderColor: '#2F80ED', backgroundColor: 'rgba(47, 128, 237, 0.1)', fill: true, tension: 0.4 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // 4. Programme Performance Grouped Bar Chart
+        new Chart(document.getElementById('perfChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ perf_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ perf_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 4 },
+                { label: 'Female', data: {{ perf_female|safe }}, backgroundColor: '#EB5757', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+    });
+</script>
+{% endblock %}

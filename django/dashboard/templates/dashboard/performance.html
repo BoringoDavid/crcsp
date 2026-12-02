@@ -1,0 +1,254 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3" id="performanceTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="fsc-tab" data-bs-toggle="tab" data-bs-target="#fsc" type="button" style="color: #0B6B3A; font-weight: 600;">
+            <i class="fas fa-user-friends"></i> FSCs
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="lp-tab" data-bs-toggle="tab" data-bs-target="#lp" type="button" style="color: #6B7280; font-weight: 600;">
+            <i class="fas fa-hand-holding-heart"></i> Livelihood Participants
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="performanceTabsContent">
+    <!-- ================= FSC TAB ================= -->
+    <div class="tab-pane fade show active" id="fsc" role="tabpanel">
+        <!-- KPIs -->
+        <div class="row mb-3">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-graduation-cap"></i></div><div class="kpi-info"><h4>Trainings Delivered</h4><div class="value">{{ fsc_trainings }}</div><div class="sub">Skills & vocational</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-coins"></i></div><div class="kpi-info"><h4>Loans Disbursed</h4><div class="value">{{ fsc_loans }}</div><div class="sub">Revolving & Grants</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon yellow"><i class="fas fa-store"></i></div><div class="kpi-info"><h4>Market Linkages</h4><div class="value">{{ fsc_market }}</div><div class="sub">Contracts signed</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-boxes"></i></div><div class="kpi-info"><h4>PHM Materials</h4><div class="value">{{ fsc_phm }}</div><div class="sub">Distributed</div></div></div></div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>FSC Training Completion by Gender</h3>
+                    <div style="position: relative; height: 200px; width: 100%;">
+                        <canvas id="fscTrainChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>FSC Loan Distribution by Gender</h3>
+                    <div style="position: relative; height: 150px; width: 100%; margin-bottom: 15px;">
+                        <canvas id="fscLoanChart"></canvas>
+                    </div>
+                    <table class="table table-sm table-hover mt-2" style="font-size: 13px;">
+                        <thead><tr><th>Type</th><th>Male</th><th>Female</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for row in fsc_loan_data %}
+                            <tr><td>{{ row.type }}</td><td>{{ row.male }}</td><td>{{ row.female }}</td><td>{{ row.total }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>FSC Market Linkages by Gender</h3>
+                    <div style="position: relative; height: 200px; width: 100%;">
+                        <canvas id="fscMarketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>FSC PHM Materials by Gender</h3>
+                    <div style="position: relative; height: 150px; width: 100%; margin-bottom: 15px;">
+                        <canvas id="fscPhmChart"></canvas>
+                    </div>
+                    <table class="table table-sm table-hover mt-2" style="font-size: 13px;">
+                        <thead><tr><th>Material</th><th>Male</th><th>Female</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for row in fsc_phm_data %}
+                            <tr><td>{{ row.material }}</td><td>{{ row.male }}</td><td>{{ row.female }}</td><td>{{ row.total }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= LP TAB ================= -->
+    <div class="tab-pane fade" id="lp" role="tabpanel">
+        <!-- KPIs -->
+        <div class="row mb-3">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-graduation-cap"></i></div><div class="kpi-info"><h4>Trainings Delivered</h4><div class="value">{{ lp_trainings }}</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-coins"></i></div><div class="kpi-info"><h4>Loans Disbursed</h4><div class="value">{{ lp_loans }}</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon yellow"><i class="fas fa-store"></i></div><div class="kpi-info"><h4>Market Linkages</h4><div class="value">{{ lp_market }}</div></div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-hand-holding-heart"></i></div><div class="kpi-info"><h4>Service Uptake</h4><div class="value">{{ lp_service }}</div></div></div></div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>LP Training Completion by Gender</h3>
+                    <div style="position: relative; height: 200px; width: 100%;">
+                        <canvas id="lpTrainChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <h3>LP Loan Distribution by Gender</h3>
+                    <div style="position: relative; height: 150px; width: 100%; margin-bottom: 15px;">
+                        <canvas id="lpLoanChart"></canvas>
+                    </div>
+                    {% comment %} <table class="table table-sm table-hover mt-2" style="font-size: 13px;">
+                        <thead><tr><th>Type</th><th>Male</th><th>Female</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for row in lp_loan_data %}
+                            <tr><td>{{ row.type }}</td><td>{{ row.male }}</td><td>{{ row.female }}</td><td>{{ row.total }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table> {% endcomment %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row mt-3">
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <h3>LP Market Linkages by Gender</h3>
+                    <div style="position: relative; height: 200px; width: 100%;">
+                        <canvas id="lpMarketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="card h-100">
+                    <h3>LP Service Uptake by Gender</h3>
+                    {% comment %} <table class="table table-sm table-hover mt-2" style="font-size: 13px;">
+                        <thead><tr><th>Service</th><th>Male</th><th>Female</th><th>Total</th></tr></thead>
+                        <tbody>
+                            {% for row in lp_service_data %}
+                            <tr><td>{{ row.service }}</td><td>{{ row.male }}</td><td>{{ row.female }}</td><td>{{ row.total }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table> {% endcomment %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Logic -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // --- FSC CHARTS ---
+        // 1. FSC Training Chart
+        var fscTrainCtx = document.getElementById('fscTrainChart');
+        if (fscTrainCtx) {
+            new Chart(fscTrainCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: {{ fsc_train_labels|safe }},
+                    datasets: [
+                        { label: 'Male', data: {{ fsc_train_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 6 },
+                        { label: 'Female', data: {{ fsc_train_female|safe }}, backgroundColor: '#EB5757', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // 2. FSC Loan Chart
+        var fscLoanCtx = document.getElementById('fscLoanChart');
+        if (fscLoanCtx) {
+            new Chart(fscLoanCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{ data: [{{ fsc_loan_male_total }}, {{ fsc_loan_female_total }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
+            });
+        }
+
+        // 3. FSC Market Chart
+        var fscMarketCtx = document.getElementById('fscMarketChart');
+        if (fscMarketCtx) {
+            new Chart(fscMarketCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{ data: [{{ fsc_mkt_male }}, {{ fsc_mkt_female }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        // 4. FSC PHM Chart
+        var fscPhmCtx = document.getElementById('fscPhmChart');
+        if (fscPhmCtx) {
+            new Chart(fscPhmCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{ data: [{{ fsc_phm_male_total }}, {{ fsc_phm_female_total }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
+            });
+        }
+
+        // --- LP CHARTS ---
+        // 5. LP Training Chart
+        var lpTrainCtx = document.getElementById('lpTrainChart');
+        if (lpTrainCtx) {
+            new Chart(lpTrainCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: {{ lp_train_labels|safe }},
+                    datasets: [
+                        { label: 'Male', data: {{ lp_train_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 6 },
+                        { label: 'Female', data: {{ lp_train_female|safe }}, backgroundColor: '#EB5757', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // 6. LP Loan Chart
+        var lpLoanCtx = document.getElementById('lpLoanChart');
+        if (lpLoanCtx) {
+            new Chart(lpLoanCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{ data: [{{ lp_loan_male_total }}, {{ lp_loan_female_total }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
+            });
+        }
+
+        // 7. LP Market Chart
+        var lpMarketCtx = document.getElementById('lpMarketChart');
+        if (lpMarketCtx) {
+            new Chart(lpMarketCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{ data: [{{ lp_mkt_male }}, {{ lp_mkt_female }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    });
+</script>
+{% endblock %}

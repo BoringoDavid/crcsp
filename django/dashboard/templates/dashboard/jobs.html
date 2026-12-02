@@ -1,0 +1,139 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="row mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-briefcase"></i></div><div class="kpi-info"><h4>Green Jobs Created</h4><div class="value">{{ total_jobs }}</div><div class="sub">Male: 430 · Female: 412</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-clock"></i></div><div class="kpi-info"><h4>Full-time Jobs</h4><div class="value">{{ full_time }}</div><div class="sub">Male: 168 · Female: 152</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon yellow"><i class="fas fa-calendar-alt"></i></div><div class="kpi-info"><h4>Part-time Jobs</h4><div class="value">{{ part_time }}</div><div class="sub">Male: 120 · Female: 120</div></div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-handshake"></i></div><div class="kpi-info"><h4>Contractual / Casual</h4><div class="value">{{ contract_casual }}</div><div class="sub">Male: 142 · Female: 140</div></div></div></div>
+</div>
+
+<!-- Row 1 -->
+<div class="row">
+    <!-- 1. Average Wages -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Average Wages by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="wageChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 2. Job Categories -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Job Categories by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="catChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 3. Job Security -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Job Security by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="securityChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2 -->
+<div class="row mt-4">
+    <!-- 4. Job Types -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Job Types by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Green Jobs Gender Split -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Green Jobs by Gender</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="jobsGenderChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Job Creation Trend -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <h3>Job Creation Trend</h3>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Wages Chart
+        new Chart(document.getElementById('wageChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ wage_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ wage_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 4 },
+                { label: 'Female', data: {{ wage_female|safe }}, backgroundColor: '#EB5757', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // 2. Categories Chart
+        new Chart(document.getElementById('catChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ cat_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ cat_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 4 },
+                { label: 'Female', data: {{ cat_female|safe }}, backgroundColor: '#EB5757', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // 3. Security Chart (Stacked Bar)
+        new Chart(document.getElementById('securityChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ security_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ security_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 4 },
+                { label: 'Female', data: {{ security_female|safe }}, backgroundColor: '#EB5757', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        });
+
+        // 4. Types Chart
+        new Chart(document.getElementById('typeChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels: {{ type_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ type_male|safe }}, backgroundColor: '#2F80ED', borderRadius: 4 },
+                { label: 'Female', data: {{ type_female|safe }}, backgroundColor: '#EB5757', borderRadius: 4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        // 5. Jobs Gender Donut
+        new Chart(document.getElementById('jobsGenderChart').getContext('2d'), {
+            type: 'doughnut',
+            data: { labels: ['Male', 'Female'], datasets: [{ data: [{{ jobs_male }}, {{ jobs_female }}], backgroundColor: ['#2F80ED', '#EB5757'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // 6. Trend Chart (Line)
+        new Chart(document.getElementById('trendChart').getContext('2d'), {
+            type: 'line',
+            data: { labels: {{ trend_labels|safe }}, datasets: [
+                { label: 'Male', data: {{ trend_male|safe }}, borderColor: '#2F80ED', backgroundColor: 'rgba(47, 128, 237, 0.1)', fill: true, tension: 0.4 },
+                { label: 'Female', data: {{ trend_female|safe }}, borderColor: '#EB5757', backgroundColor: 'rgba(235, 87, 87, 0.1)', fill: true, tension: 0.4 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+        });
+    });
+</script>
+{% endblock %}
