@@ -4,12 +4,11 @@ import urllib.parse
 import sys
 import os
 
-# Add the parent directory to sys.path so we can import from 'data'
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # --- DATABASE CONFIGURATION ---
 DB_USER = "postgres"
-DB_PASSWORD = "123" 
+DB_PASSWORD = "123"
 DB_HOST = "localhost"
 DB_PORT = "5432"
 DB_NAME = "crcsp_db"
@@ -17,9 +16,16 @@ DB_NAME = "crcsp_db"
 encoded_password = urllib.parse.quote_plus(DB_PASSWORD)
 
 def get_engine(db_name=DB_NAME):
-    # Make sure we use psycopg2
+    database_url = os.environ.get("DATABASE_URL")
+    if database_url:
+        # SQLAlchemy requires 'postgresql://' instead of 'postgres://'
+        if database_url.startswith("postgres://"):
+            database_url = database_url.replace("postgres://", "postgresql://", 1)
+        return create_engine(database_url)
+    
+    # Fallback for local development
     return create_engine(f"postgresql+psycopg2://{DB_USER}:{encoded_password}@{DB_HOST}:{DB_PORT}/{db_name}")
-
+ 
 def create_database():
     default_engine = get_engine("postgres")
     with default_engine.connect() as conn:
