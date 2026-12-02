@@ -2,30 +2,259 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - CRCSP M&E</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        body { background-color: #F5F7FA; height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .login-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
-        .btn-green { background-color: #0B6B3A; color: white; width: 100%; border-radius: 8px; padding: 10px; font-weight: 600; }
-        .btn-green:hover { background-color: #08522c; color: white; }
+        :root {
+            --green: #0B6B3A;
+            --green-dark: #08522c;
+            --green-darker: #053b20;
+            --ink: #1A1E2B;
+            --muted: #6B7280;
+            --border: #E3E6EC;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F5F7FA;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-wrapper { display: flex; min-height: 100vh; }
+
+        /* ---------- LEFT: BRAND PANEL ---------- */
+        .brand-panel {
+            flex: 1.1;
+            position: relative;
+            background: linear-gradient(145deg, var(--green) 0%, var(--green-darker) 100%);
+            color: white;
+            padding: 64px 72px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .brand-panel::before,
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+        .brand-panel::before { width: 520px; height: 520px; top: -160px; right: -160px; }
+        .brand-panel::after  { width: 380px; height: 380px; bottom: -140px; left: -100px; }
+        .brand-panel > * { position: relative; z-index: 1; }
+
+        .brand-logo { display: flex; align-items: center; gap: 14px; }
+        .brand-logo .mark {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .brand-logo .name { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+        .brand-logo .name small { display: block; font-size: 12px; font-weight: 400; opacity: 0.75; letter-spacing: 0; }
+
+        .brand-hero h1 {
+            font-size: 42px; font-weight: 800; line-height: 1.15; margin-bottom: 18px;
+        }
+        .brand-hero p {
+            font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.8); max-width: 480px;
+        }
+
+        .feature-list { list-style: none; padding: 0; margin: 36px 0 0 0; }
+        .feature-list li {
+            display: flex; align-items: center; gap: 14px;
+            margin-bottom: 16px; font-size: 15px; font-weight: 500;
+        }
+        .feature-list .ico {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: rgba(255,255,255,0.14);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+
+        .brand-footer { font-size: 12.5px; color: rgba(255,255,255,0.6); }
+
+        /* ---------- RIGHT: FORM PANEL ---------- */
+        .form-panel {
+            flex: 0.9;
+            display: flex; align-items: center; justify-content: center;
+            padding: 48px 32px;
+            background: white;
+        }
+        .form-box { width: 100%; max-width: 440px; }
+
+        .form-box .welcome { font-size: 30px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+        .form-box .subtitle { font-size: 15px; color: var(--muted); margin-bottom: 36px; }
+
+        .field-label { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; display: block; }
+
+        .input-group-custom { position: relative; margin-bottom: 22px; }
+        .input-group-custom .lead-icon {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: #9AA0AE; font-size: 15px; pointer-events: none;
+        }
+        .input-group-custom .form-control {
+            height: 52px; padding: 0 46px 0 46px;
+            border: 1.5px solid var(--border); border-radius: 12px;
+            font-size: 15px; background: #FAFBFC;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+        }
+        .input-group-custom .form-control:focus {
+            background: white; border-color: var(--green);
+            box-shadow: 0 0 0 4px rgba(11,107,58,0.12);
+        }
+        .toggle-pass {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: #9AA0AE;
+            width: 38px; height: 38px; border-radius: 8px; font-size: 15px;
+        }
+        .toggle-pass:hover { color: var(--green); background: rgba(11,107,58,0.06); }
+
+        .btn-green {
+            background: var(--green); color: white; width: 100%;
+            height: 52px; border: none; border-radius: 12px;
+            font-size: 15.5px; font-weight: 600; letter-spacing: 0.2px;
+            box-shadow: 0 6px 16px rgba(11,107,58,0.25);
+            transition: background .15s, transform .1s, box-shadow .15s;
+        }
+        .btn-green:hover { background: var(--green-dark); color: white; box-shadow: 0 8px 20px rgba(11,107,58,0.32); }
+        .btn-green:active { transform: translateY(1px); }
+
+        .alert-custom {
+            display: flex; align-items: center; gap: 10px;
+            background: #FDECEC; color: #B42318; border: 1px solid #F8C9C9;
+            border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 22px;
+        }
+
+        .form-note {
+            margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border);
+            font-size: 13px; color: var(--muted); text-align: center;
+        }
+        .form-note i { color: var(--green); margin-right: 4px; }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 991px) {
+            .brand-panel { display: none; }
+            .form-panel { background: #F5F7FA; }
+            .form-box {
+                background: white; padding: 40px 32px; border-radius: 20px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            }
+            .mobile-brand { display: block !important; }
+        }
+        .mobile-brand { display: none; text-align: center; margin-bottom: 28px; }
+        .mobile-brand .mark {
+            width: 56px; height: 56px; border-radius: 14px; background: var(--green); color: white;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 10px;
+        }
+        .mobile-brand .name { font-weight: 700; font-size: 18px; color: var(--ink); }
     </style>
 </head>
 <body>
-    <div class="login-card">
-        <h3 class="text-center mb-4">CRCSP M&E</h3>
-        <form method="post">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label>Username</label>
-                <input type="text" name="username" class="form-control" required>
+<div class="login-wrapper">
+
+    <!-- LEFT: BRANDING -->
+    <div class="brand-panel">
+        <div class="brand-logo">
+            <div class="mark"><i class="fas fa-seedling"></i></div>
+            <div class="name">CRCSP M&amp;E
+                <small>Monitoring &amp; Evaluation Platform</small>
             </div>
-            <div class="mb-4">
-                <label>Password</label>
-                <input type="password" name="password" class="form-control" required>
-            </div>
-            <button type="submit" class="btn btn-green">Login</button>
-        </form>
+        </div>
+
+        <div class="brand-hero">
+            <h1>Track progress.<br>Measure impact.<br>Drive results.</h1>
+            <p>A real-time dashboard for monitoring participants, trainings, access to finance and markets, green jobs and the overall impact of the programme.</p>
+
+            <ul class="feature-list">
+                <li><span class="ico"><i class="fas fa-chart-line"></i></span> Live performance indicators</li>
+                <li><span class="ico"><i class="fas fa-users"></i></span> Participant and training tracking</li>
+                <li><span class="ico"><i class="fas fa-file-alt"></i></span> Ready-to-use reports</li>
+            </ul>
+        </div>
+
+        <div class="brand-footer">&copy; {% now "Y" %} CRCSP M&amp;E. All rights reserved.</div>
     </div>
+
+    <!-- RIGHT: LOGIN FORM -->
+    <div class="form-panel">
+        <div class="form-box">
+
+            <div class="mobile-brand">
+                <div class="mark"><i class="fas fa-seedling"></i></div>
+                <div class="name">CRCSP M&amp;E</div>
+            </div>
+
+            <div class="welcome">Welcome back</div>
+            <div class="subtitle">Sign in to access your dashboard.</div>
+
+            {% if form.errors %}
+            <div class="alert-custom">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Invalid username or password. Please try again.</span>
+            </div>
+            {% endif %}
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert-custom">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" autocomplete="on">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <label class="field-label" for="username">Username</label>
+                <div class="input-group-custom">
+                    <i class="fas fa-user lead-icon"></i>
+                    <input type="text" id="username" name="username" class="form-control"
+                           placeholder="Enter your username" autocomplete="username" required autofocus>
+                </div>
+
+                <label class="field-label" for="password">Password</label>
+                <div class="input-group-custom">
+                    <i class="fas fa-lock lead-icon"></i>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Enter your password" autocomplete="current-password" required>
+                    <button type="button" class="toggle-pass" id="togglePass" aria-label="Show or hide password">
+                        <i class="far fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-green mt-2">
+                    Sign In <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </form>
+
+            <div class="form-note">
+                <i class="fas fa-shield-alt"></i> Authorized users only. Contact your administrator for access.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const passInput = document.getElementById('password');
+    const icon = document.getElementById('toggleIcon');
+    document.getElementById('togglePass').addEventListener('click', function () {
+        const show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        icon.className = show ? 'far fa-eye-slash' : 'far fa-eye';
+    });
+</script>
 </body>
 </html>
