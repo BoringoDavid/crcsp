@@ -3,12 +3,10 @@ gunicorn==27.0.1
 whitenoise==6.12.0
 dj-database-url==3.1.2
 psycopg[binary]==3.3.9
+psycopg2-binary==2.9.13
 python-decouple==3.8
 pandas==3.0.6
+SQLAlchemy==2.1.8
+bcrypt==5.0.0
 openpyxl==3.1.5
-plotly==7.1.0
-folium==0.20.0
 reportlab==5.0.1
-pillow==12.3.0
-captcha==0.7.1
-requests==2.34.2
